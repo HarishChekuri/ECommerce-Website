@@ -1,12 +1,8 @@
-# server/src/routes/cart_routes.py
 from flask import Blueprint, request, jsonify
 from pymongo.errors import PyMongoError
 from bson.objectid import ObjectId
-# User routes nundi token_required ni import cheyyadam chala mukhyam.
 from routes.user_routes import token_required
 from functools import wraps
-
-# cart అనే blueprint ni create chestunnam.
 cart_bp = Blueprint('cart_bp', __name__, url_prefix='/api/cart')
 
 db = None
@@ -14,7 +10,7 @@ def set_db(database):
     global db
     db = database
     
-@cart_bp.route('', methods=['GET']) # Route lo chivarini slash ledu.
+@cart_bp.route('', methods=['GET'])
 @token_required
 def get_cart(current_user):
     """User cart details ni teesukuntundi."""
@@ -33,7 +29,6 @@ def get_cart(current_user):
 @cart_bp.route('/add', methods=['POST'])
 @token_required
 def add_to_cart(current_user):
-    """Product ni cart lo add cheyyadaniki route."""
     data = request.get_json()
     product_id = data.get('productId')
     quantity = data.get('quantity', 1)
@@ -85,7 +80,6 @@ def add_to_cart(current_user):
 @cart_bp.route('/remove/<string:product_id>', methods=['DELETE'])
 @token_required
 def remove_from_cart(current_user, product_id):
-    """Product ni cart nundi remove cheyyadaniki route."""
     try:
         cart = db.carts.find_one({"userId": current_user['_id']})
         if not cart:
@@ -106,7 +100,6 @@ def remove_from_cart(current_user, product_id):
 @cart_bp.route('/update-quantity/<string:product_id>', methods=['PUT'])
 @token_required
 def update_quantity(current_user, product_id):
-    """Cart lo product quantity ni update cheyyadaniki route."""
     data = request.get_json()
     new_quantity = data.get('quantity')
 

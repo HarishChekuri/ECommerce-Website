@@ -1,11 +1,9 @@
-# server/src/routes/wishlist_routes.py
 from flask import Blueprint, request, jsonify
 from pymongo.errors import PyMongoError
 from bson.objectid import ObjectId
 from routes.user_routes import token_required
 from functools import wraps
 
-# wishlist అనే blueprint ni create chestunnam.
 wishlist_bp = Blueprint('wishlist_bp', __name__, url_prefix='/api/wishlist')
 
 db = None
@@ -16,11 +14,10 @@ def set_db(database):
 @wishlist_bp.route('/', methods=['GET'])
 @token_required
 def get_wishlist(current_user):
-    """User wishlist details ni teesukuntundi."""
     try:
         wishlist = db.wishlists.find_one({"userId": current_user['_id']})
         if not wishlist:
-            return jsonify({"wishlistItems": []}), 200 # Wishlist lekapothe empty list ni pampistam.
+            return jsonify({"wishlistItems": []}), 200 
         
         wishlist['_id'] = str(wishlist['_id'])
         wishlist['userId'] = str(wishlist['userId'])
@@ -32,7 +29,6 @@ def get_wishlist(current_user):
 @wishlist_bp.route('/add', methods=['POST'])
 @token_required
 def add_to_wishlist(current_user):
-    """Product ni wishlist lo add cheyyadaniki route."""
     data = request.get_json()
     product_id = data.get('productId')
 
@@ -53,7 +49,6 @@ def add_to_wishlist(current_user):
         }
 
         if wishlist:
-            # Wishlist lo product already unte, update cheyyakunda response pampistam.
             for item in wishlist['wishlistItems']:
                 if item['_id'] == product_id:
                     return jsonify({"message": "Product already in wishlist."}), 409
@@ -79,7 +74,6 @@ def add_to_wishlist(current_user):
 @wishlist_bp.route('/remove/<string:product_id>', methods=['DELETE'])
 @token_required
 def remove_from_wishlist(current_user, product_id):
-    """Product ni wishlist nundi remove cheyyadaniki route."""
     try:
         wishlist = db.wishlists.find_one({"userId": current_user['_id']})
         if not wishlist:
